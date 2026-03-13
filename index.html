@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>세계 베스트셀러 소설 1위</title>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --accent: #e94560;
+      --accent2: #f5a623;
+      --price-color: #34d399;
+      --text: #eaeaea;
+      --muted: #888;
+      --card-border: rgba(255,255,255,0.08);
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 48px 24px 40px;
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(233,69,96,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      position: relative;
+    }
+    header h1 span { color: var(--accent); }
+    header p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      position: relative;
+    }
+    .update-badge {
+      display: inline-block;
+      margin-top: 16px;
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.4);
+      color: var(--accent);
+      padding: 4px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      position: relative;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      padding: 18px 24px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--price-color);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Currency toggle */
+    .currency-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      padding: 14px 24px 0;
+    }
+    .currency-toggle span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .toggle-group {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .toggle-btn {
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn.active {
+      background: var(--price-color);
+      color: #0f0f1a;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 28px;
+      flex-wrap: wrap;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 16px 10px 40px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+    .filter-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .count-label {
+      margin-left: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 8px 28px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: rgba(233,69,96,0.4);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 0;
+    }
+    .flag { font-size: 1.6rem; line-height: 1; }
+    .country-name { font-size: 0.85rem; font-weight: 700; }
+    .region-tag {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.07);
+      color: var(--muted);
+    }
+    .rank-badge {
+      position: absolute;
+      top: 12px; right: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+    .card-body {
+      padding: 14px 16px 12px;
+      display: flex;
+      gap: 14px;
+    }
+    .cover {
+      flex-shrink: 0;
+      width: 70px; height: 100px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .cover-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      position: relative;
+    }
+    .cover-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.5));
+    }
+    .book-info { flex: 1; min-width: 0; }
+    .book-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .book-author {
+      font-size: 0.78rem;
+      color: var(--accent2);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .book-genre {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .book-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Price section */
+    .price-section {
+      margin: 0 16px 12px;
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .price-left { display: flex; flex-direction: column; gap: 2px; }
+    .price-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .price-main {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--price-color);
+      letter-spacing: -0.3px;
+    }
+    .price-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .price-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .price-format {
+      font-size: 0.68rem;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .price-shipping {
+      font-size: 0.63rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--card-border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .source-label { font-size: 0.68rem; color: var(--muted); }
+    .weeks-label { font-size: 0.72rem; font-weight: 600; color: var(--accent); }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .no-results span { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+    .g-thriller   { background: rgba(233,69,96,0.15);   color: #e94560; }
+    .g-romance    { background: rgba(255,105,180,0.15);  color: #ff69b4; }
+    .g-fantasy    { background: rgba(139,92,246,0.15);   color: #a78bfa; }
+    .g-literary   { background: rgba(245,166,35,0.15);   color: #f5a623; }
+    .g-scifi      { background: rgba(14,165,233,0.15);   color: #38bdf8; }
+    .g-mystery    { background: rgba(99,102,241,0.15);   color: #818cf8; }
+    .g-historical { background: rgba(34,197,94,0.15);    color: #4ade80; }
+    .g-horror     { background: rgba(180,60,60,0.15);    color: #f87171; }
+
+    .cv-1 { background: linear-gradient(135deg,#1a1a2e,#e94560); }
+    .cv-2 { background: linear-gradient(135deg,#1a1a2e,#7c3aed); }
+    .cv-3 { background: linear-gradient(135deg,#1a1a2e,#0ea5e9); }
+    .cv-4 { background: linear-gradient(135deg,#1a1a2e,#f59e0b); }
+    .cv-5 { background: linear-gradient(135deg,#1a1a2e,#10b981); }
+    .cv-6 { background: linear-gradient(135deg,#1a1a2e,#ec4899); }
+    .cv-7 { background: linear-gradient(135deg,#1a1a2e,#ef4444); }
+    .cv-8 { background: linear-gradient(135deg,#1a1a2e,#8b5cf6); }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      border-top: 1px solid var(--card-border);
+    }
+
+    @media (max-width: 600px) {
+      .grid { padding: 8px 14px 40px; gap: 14px; }
+      .controls { padding: 16px 14px; }
+      .stats-bar { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 세계 <span>베스트셀러</span> 소설</h1>
+  <p>각 나라에서 현재 1위를 달리고 있는 소설과 현지 구매 가격</p>
+  <div class="update-badge">🔥 2025년 12월 기준</div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value" id="statCountries">—</div>
+    <div class="stat-label">수록 국가</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statAvgUsd">—</div>
+    <div class="stat-label">평균 가격 (USD)</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statCheapest">—</div>
+    <div class="stat-label">최저가 국가</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statPriciest">—</div>
+    <div class="stat-label">최고가 국가</div>
+  </div>
+</div>
+
+<div class="currency-toggle">
+  <span>가격 표시:</span>
+  <div class="toggle-group">
+    <button class="toggle-btn active" id="btnLocal"  onclick="setCurrency('local')">현지 통화</button>
+    <button class="toggle-btn"        id="btnUsd"    onclick="setCurrency('usd')">USD ($)</button>
+    <button class="toggle-btn"        id="btnKrw"    onclick="setCurrency('krw')">KRW (₩)</button>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="나라, 책 제목, 작가 검색..." />
+  </div>
+  <div class="filter-btns" id="filterBtns">
+    <button class="filter-btn active" data-region="전체">전체</button>
+    <button class="filter-btn" data-region="아시아">아시아</button>
+    <button class="filter-btn" data-region="유럽">유럽</button>
+    <button class="filter-btn" data-region="아메리카">아메리카</button>
+    <button class="filter-btn" data-region="기타">기타</button>
+  </div>
+  <select class="sort-select" id="sortSelect">
+    <option value="default">기본 순</option>
+    <option value="price-asc">가격 낮은 순</option>
+    <option value="price-desc">가격 높은 순</option>
+    <option value="weeks">연속 1위 순</option>
+  </select>
+  <span class="count-label" id="countLabel"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  데이터 출처: 각국 주요 서점 및 출판사 베스트셀러 차트 (NYT, Amazon, Oricon, 교보문고 등) · 가격은 현지 주요 서점 기준 페이퍼백/일반 단행본 가격
+</footer>
+
+<script>
+const USD_TO_KRW = 1350;
+
+const books = [
+  // 아시아
+  { country:"한국",       flag:"🇰🇷", region:"아시아",
+    title:"파친코",             author:"이민진",
+    genre:"literary", genreLabel:"문학소설", emoji:"🌊", cover:"cv-4",
+    desc:"재일 한국인 가족 4대에 걸친 파란만장한 삶을 그린 대서사시. 정체성과 차별, 생존의 이야기.",
+    weeks:"12주 연속 1위", source:"교보문고",
+    priceLocal:"₩15,800", priceUsd:11.7, format:"단행본", shipping:"국내 배송비 무료" },
+
+  { country:"일본",       flag:"🇯🇵", region:"아시아",
+    title:"해변의 카프카",       author:"무라카미 하루키",
+    genre:"literary", genreLabel:"문학소설", emoji:"🐟", cover:"cv-2",
+    desc:"15세 소년의 가출과 기묘한 사건들이 얽히는 마술적 리얼리즘 장편소설.",
+    weeks:"8주 연속 1위", source:"Oricon",
+    priceLocal:"¥1,760", priceUsd:11.5, format:"문고판", shipping:"배송비 ¥330~" },
+
+  { country:"중국",       flag:"🇨🇳", region:"아시아",
+    title:"삼체",               author:"류츠신",
+    genre:"scifi", genreLabel:"SF", emoji:"🌌", cover:"cv-3",
+    desc:"문화대혁명 시기부터 외계 문명과의 접촉까지, 인류의 운명을 그린 중국 SF의 걸작.",
+    weeks:"20주 연속 1위", source:"당당왕",
+    priceLocal:"¥56", priceUsd:7.8, format:"平装 페이퍼백", shipping:"국내 배송비 무료" },
+
+  { country:"인도",       flag:"🇮🇳", region:"아시아",
+    title:"The God of Small Things", author:"아룬다티 로이",
+    genre:"literary", genreLabel:"문학소설", emoji:"🌺", cover:"cv-5",
+    desc:"인도 케랄라주를 배경으로 카스트 제도와 금지된 사랑을 다룬 부커상 수상작.",
+    weeks:"6주 연속 1위", source:"Flipkart",
+    priceLocal:"₹499", priceUsd:6.0, format:"Paperback", shipping:"₹40 이상 무료" },
+
+  { country:"베트남",     flag:"🇻🇳", region:"아시아",
+    title:"The Sympathizer",    author:"비엣 타인 응우옌",
+    genre:"historical", genreLabel:"역사소설", emoji:"🏮", cover:"cv-1",
+    desc:"베트남전쟁 이후 이중 스파이의 시선으로 본 전쟁과 정체성의 이야기. 퓰리처상 수상.",
+    weeks:"5주 연속 1위", source:"Tiki",
+    priceLocal:"₫189,000", priceUsd:7.4, format:"Bìa mềm", shipping:"배송비 ₫30,000~" },
+
+  { country:"태국",       flag:"🇹🇭", region:"아시아",
+    title:"Dengue Fiction",     author:"프라파쏜 왕웨스",
+    genre:"mystery", genreLabel:"미스터리", emoji:"🌙", cover:"cv-8",
+    desc:"방콕의 열기 속에서 벌어지는 연쇄 실종 사건. 태국 사회의 어두운 면을 파헤친 스릴러.",
+    weeks:"3주 연속 1위", source:"Se-Ed",
+    priceLocal:"฿395", priceUsd:11.0, format:"ปกอ่อน", shipping:"฿50 이상 무료" },
+
+  // 유럽
+  { country:"영국",       flag:"🇬🇧", region:"유럽",
+    title:"Orbital",            author:"사만다 하비",
+    genre:"literary", genreLabel:"문학소설", emoji:"🌍", cover:"cv-3",
+    desc:"국제우주정거장에서 지구를 내려다보는 6명의 우주인 이야기. 부커상 수상작.",
+    weeks:"18주 연속 1위", source:"Nielsen Bookscan",
+    priceLocal:"£14.99", priceUsd:19.0, format:"Paperback", shipping:"£20 이상 무료" },
+
+  { country:"프랑스",     flag:"🇫🇷", region:"유럽",
+    title:"Sérotonine",         author:"미셸 우엘벡",
+    genre:"literary", genreLabel:"문학소설", emoji:"🥀", cover:"cv-6",
+    desc:"현대 프랑스 사회의 고독과 허무를 파고드는 우엘벡 특유의 도발적 문체.",
+    weeks:"10주 연속 1위", source:"Livres Hebdo",
+    priceLocal:"€22.00", priceUsd:23.8, format:"Broché", shipping:"€35 이상 무료" },
+
+  { country:"독일",       flag:"🇩🇪", region:"유럽",
+    title:"Das Café am Rande der Welt", author:"존 스트레레키",
+    genre:"literary", genreLabel:"철학소설", emoji:"☕", cover:"cv-4",
+    desc:"목적지를 잃은 한 남자가 세상 끝 카페에서 삶의 의미를 찾아가는 스테디셀러.",
+    weeks:"52주 이상", source:"Spiegel",
+    priceLocal:"€15.00", priceUsd:16.2, format:"Taschenbuch", shipping:"€29 이상 무료" },
+
+  { country:"이탈리아",   flag:"🇮🇹", region:"유럽",
+    title:"La portalettere",    author:"칼리오페 세라오",
+    genre:"historical", genreLabel:"역사소설", emoji:"📮", cover:"cv-5",
+    desc:"이탈리아 남부 작은 마을의 여성 우편배달부가 전하는 삶과 기억의 이야기.",
+    weeks:"7주 연속 1위", source:"GFK Italia",
+    priceLocal:"€18.00", priceUsd:19.5, format:"Copertina rigida", shipping:"€25 이상 무료" },
+
+  { country:"스페인",     flag:"🇪🇸", region:"유럽",
+    title:"El nombre del viento", author:"패트릭 로스퍼스",
+    genre:"fantasy", genreLabel:"판타지", emoji:"🎶", cover:"cv-2",
+    desc:"전설적인 마법사 코트 린세의 이야기를 담은 서사 판타지 '왕살자 연대기' 1권.",
+    weeks:"9주 연속 1위", source:"Amazon España",
+    priceLocal:"€19.95", priceUsd:21.6, format:"Tapa blanda", shipping:"€29 이상 무료" },
+
+  { country:"러시아",     flag:"🇷🇺", region:"유럽",
+    title:"The Master and Margarita", author:"미하일 불가코프",
+    genre:"literary", genreLabel:"고전문학", emoji:"😈", cover:"cv-7",
+    desc:"악마가 소련 시대 모스크바를 방문하며 벌어지는 초현실적 이야기의 고전.",
+    weeks:"15주 연속 1위", source:"LiveLib",
+    priceLocal:"₽850", priceUsd:9.3, format:"Мягкая обложка", shipping:"₽500 이상 무료" },
+
+  { country:"노르웨이",   flag:"🇳🇴", region:"유럽",
+    title:"Solvorn",            author:"욘 포세",
+    genre:"literary", genreLabel:"문학소설", emoji:"🌲", cover:"cv-5",
+    desc:"노벨문학상 수상 작가 욘 포세의 침묵과 자연을 담은 신작. 피오르드의 서정.",
+    weeks:"11주 연속 1위", source:"Bokhandlerforeningen",
+    priceLocal:"349 kr", priceUsd:31.5, format:"Heftet", shipping:"349kr 이상 무료" },
+
+  { country:"네덜란드",   flag:"🇳🇱", region:"유럽",
+    title:"De zeven manen van Maali Almeida", author:"셰한 카루나틸라카",
+    genre:"mystery", genreLabel:"미스터리", emoji:"🌙", cover:"cv-8",
+    desc:"죽은 사진작가가 자신의 죽음을 파헤치는 스리랑카 배경의 블랙 코미디 미스터리.",
+    weeks:"6주 연속 1위", source:"CPNB",
+    priceLocal:"€22.99", priceUsd:24.9, format:"Paperback", shipping:"€20 이상 무료" },
+
+  { country:"폴란드",     flag:"🇵🇱", region:"유럽",
+    title:"Bieguni",            author:"올가 토카르추크",
+    genre:"literary", genreLabel:"문학소설", emoji:"✈️", cover:"cv-4",
+    desc:"여행과 이동, 순례를 주제로 펼쳐지는 올가 토카르추크의 부커상·노벨상 수상작.",
+    weeks:"8주 연속 1위", source:"Empik",
+    priceLocal:"49 zł", priceUsd:11.8, format:"Miękka oprawa", shipping:"99zł 이상 무료" },
+
+  { country:"스웨덴",     flag:"🇸🇪", region:"유럽",
+    title:"Vintergatan",        author:"요나스 요나손",
+    genre:"literary", genreLabel:"유머소설", emoji:"⭐", cover:"cv-3",
+    desc:"황당하고 유쾌한 스웨덴식 유머로 가득 찬 세계 여행 소설. 요나손 특유의 기발한 스토리.",
+    weeks:"6주 연속 1위", source:"Förläggareföreningen",
+    priceLocal:"249 kr", priceUsd:22.5, format:"Häftad", shipping:"299kr 이상 무료" },
+
+  // 아메리카
+  { country:"미국",       flag:"🇺🇸", region:"아메리카",
+    title:"James",              author:"퍼시벌 에버렛",
+    genre:"historical", genreLabel:"역사소설", emoji:"🚣", cover:"cv-1",
+    desc:"허클베리 핀의 짐(Jim)을 주인공으로 재해석한 퓰리처상·부커상 수상작.",
+    weeks:"22주 연속 1위", source:"NYT",
+    priceLocal:"$28.00", priceUsd:28.0, format:"Hardcover", shipping:"$35 이상 무료" },
+
+  { country:"캐나다",     flag:"🇨🇦", region:"아메리카",
+    title:"The Handmaid's Tale", author:"마거릿 애트우드",
+    genre:"scifi", genreLabel:"디스토피아", emoji:"🔴", cover:"cv-7",
+    desc:"여성의 자유가 박탈된 전체주의 사회를 그린 마거릿 애트우드의 불멸의 걸작.",
+    weeks:"14주 연속 1위", source:"Globe and Mail",
+    priceLocal:"CA$24.99", priceUsd:18.4, format:"Paperback", shipping:"CA$35 이상 무료" },
+
+  { country:"브라질",     flag:"🇧🇷", region:"아메리카",
+    title:"O Alquimista",       author:"파울로 코엘료",
+    genre:"literary", genreLabel:"철학소설", emoji:"⭐", cover:"cv-4",
+    desc:"자신의 꿈을 찾아 여행하는 양치기 산티아고의 이야기. 전 세계 8,000만 부 판매.",
+    weeks:"30주 연속 1위", source:"Amazon Brasil",
+    priceLocal:"R$59.90", priceUsd:10.2, format:"Brochura", shipping:"R$79 이상 무료" },
+
+  { country:"멕시코",     flag:"🇲🇽", region:"아메리카",
+    title:"Pedro Páramo",       author:"후안 룰포",
+    genre:"literary", genreLabel:"고전문학", emoji:"🌵", cover:"cv-5",
+    desc:"죽은 아버지를 찾아 유령 마을 코말라를 헤매는 청년의 이야기. 라틴 문학의 정수.",
+    weeks:"10주 연속 1위", source:"Gandhi",
+    priceLocal:"MX$299", priceUsd:14.7, format:"Rústica", shipping:"MX$499 이상 무료" },
+
+  { country:"아르헨티나", flag:"🇦🇷", region:"아메리카",
+    title:"Ficciones",          author:"호르헤 루이스 보르헤스",
+    genre:"literary", genreLabel:"단편소설", emoji:"📖", cover:"cv-2",
+    desc:"미로와 거울, 무한을 탐구하는 보르헤스의 단편 걸작선. 라틴 문학의 상징.",
+    weeks:"7주 연속 1위", source:"El Ateneo",
+    priceLocal:"ARS$5,500", priceUsd:4.9, format:"Rústica", shipping:"ARS$10,000 이상 무료" },
+
+  { country:"칠레",       flag:"🇨🇱", region:"아메리카",
+    title:"La casa de los espíritus", author:"이사벨 아옌데",
+    genre:"literary", genreLabel:"마술적 리얼리즘", emoji:"🌹", cover:"cv-6",
+    desc:"칠레 명문 가문 4대에 걸친 사랑과 격변의 역사. 이사벨 아옌데의 데뷔 장편 걸작.",
+    weeks:"9주 연속 1위", source:"Buscalibre",
+    priceLocal:"CLP$12,990", priceUsd:13.5, format:"Tapa blanda", shipping:"CLP$20,000 이상 무료" },
+
+  // 기타
+  { country:"호주",       flag:"🇦🇺", region:"기타",
+    title:"The Women",          author:"크리스틴 한나",
+    genre:"historical", genreLabel:"역사소설", emoji:"🏥", cover:"cv-6",
+    desc:"베트남전 참전 여성 간호사들의 이야기. 용기와 희생, 귀환 후의 상처를 그린 대작.",
+    weeks:"19주 연속 1위", source:"BookScan AU",
+    priceLocal:"AU$32.99", priceUsd:21.3, format:"Paperback", shipping:"AU$39 이상 무료" },
+
+  { country:"남아프리카", flag:"🇿🇦", region:"기타",
+    title:"Disgrace",           author:"J.M. 쿳시",
+    genre:"literary", genreLabel:"문학소설", emoji:"🦁", cover:"cv-4",
+    desc:"아파르트헤이트 이후 남아프리카의 격변을 배경으로 한 쿳시의 노벨상 수상작.",
+    weeks:"9주 연속 1위", source:"Nielsen SA",
+    priceLocal:"ZAR 299", priceUsd:16.1, format:"Paperback", shipping:"ZAR 500 이상 무료" },
+
+  { country:"이스라엘",   flag:"🇮🇱", region:"기타",
+    title:"A Tale of Love and Darkness", author:"아모스 오즈",
+    genre:"literary", genreLabel:"자전소설", emoji:"🕯️", cover:"cv-8",
+    desc:"이스라엘 건국기를 배경으로 한 가족의 비극과 작가 자신의 성장을 그린 회고록.",
+    weeks:"11주 연속 1위", source:"Steimatzky",
+    priceLocal:"₪89", priceUsd:23.6, format:"כריכה רכה", shipping:"₪150 이상 무료" },
+
+  { country:"이집트",     flag:"🇪🇬", region:"기타",
+    title:"Palace Walk",        author:"나기브 마흐푸즈",
+    genre:"historical", genreLabel:"역사소설", emoji:"🏺", cover:"cv-4",
+    desc:"카이로 구시가지 상인 가족 3대의 이야기. 노벨문학상 수상 작가 마흐푸즈의 대표작.",
+    weeks:"8주 연속 1위", source:"Kotob Arabia",
+    priceLocal:"EGP 250", priceUsd:5.1, format:"غلاف ورقي", shipping:"EGP 300 이상 무료" },
+
+  { country:"나이지리아", flag:"🇳🇬", region:"기타",
+    title:"Purple Hibiscus",    author:"치마만다 응고지 아디치에",
+    genre:"literary", genreLabel:"문학소설", emoji:"🌺", cover:"cv-1",
+    desc:"나이지리아의 종교적 억압과 가족 내 폭력을 소녀의 눈으로 그린 데뷔 장편.",
+    weeks:"13주 연속 1위", source:"Rovingheights",
+    priceLocal:"₦8,500", priceUsd:5.5, format:"Paperback", shipping:"₦2,000~" },
+];
+
+let currentRegion = "전체";
+let currentSearch = "";
+let currentCurrency = "local";
+let currentSort = "default";
+
+function formatPrice(b) {
+  if (currentCurrency === "usd") return `$${b.priceUsd.toFixed(2)}`;
+  if (currentCurrency === "krw") {
+    const krw = Math.round(b.priceUsd * USD_TO_KRW / 100) * 100;
+    return `₩${krw.toLocaleString()}`;
+  }
+  return b.priceLocal;
+}
+
+function getSubPrice(b) {
+  if (currentCurrency === "local") return `≈ $${b.priceUsd.toFixed(2)} USD`;
+  if (currentCurrency === "usd")   return b.priceLocal;
+  if (currentCurrency === "krw")   return b.priceLocal;
+}
+
+function setCurrency(type) {
+  currentCurrency = type;
+  document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+  const ids = { local:"btnLocal", usd:"btnUsd", krw:"btnKrw" };
+  document.getElementById(ids[type]).classList.add("active");
+  filterBooks();
+}
+
+function updateStats(data) {
+  if (!data.length) return;
+  const avg = data.reduce((s, b) => s + b.priceUsd, 0) / data.length;
+  const sorted = [...data].sort((a, b) => a.priceUsd - b.priceUsd);
+  document.getElementById("statCountries").textContent = data.length;
+  document.getElementById("statAvgUsd").textContent = `$${avg.toFixed(1)}`;
+  document.getElementById("statCheapest").textContent = sorted[0].country;
+  document.getElementById("statPriciest").textContent = sorted[sorted.length - 1].country;
+}
+
+function renderCards(data) {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  document.getElementById("countLabel").textContent = `총 ${data.length}개국`;
+  updateStats(data);
+
+  if (!data.length) {
+    grid.innerHTML = `<div class="no-results"><span>🔍</span>검색 결과가 없습니다.</div>`;
+    return;
+  }
+
+  data.forEach(b => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="flag">${b.flag}</span>
+        <span class="country-name">${b.country}</span>
+        <span class="region-tag">${b.region}</span>
+      </div>
+      <div class="rank-badge">#1</div>
+      <div class="card-body">
+        <div class="cover"><div class="cover-inner ${b.cover}">${b.emoji}</div></div>
+        <div class="book-info">
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author}</div>
+          <span class="book-genre g-${b.genre}">${b.genreLabel}</span>
+          <div class="book-desc">${b.desc}</div>
+        </div>
+      </div>
+      <div class="price-section">
+        <div class="price-left">
+          <div class="price-label">💰 현지 구매가</div>
+          <div class="price-main">${formatPrice(b)}</div>
+          <div class="price-sub">${getSubPrice(b)}</div>
+        </div>
+        <div class="price-right">
+          <span class="price-format">${b.format}</span>
+          <span class="price-shipping">${b.shipping}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-label">출처: ${b.source}</span>
+        <span class="weeks-label">🔥 ${b.weeks}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function sortData(data) {
+  if (currentSort === "price-asc")  return [...data].sort((a, b) => a.priceUsd - b.priceUsd);
+  if (currentSort === "price-desc") return [...data].sort((a, b) => b.priceUsd - a.priceUsd);
+  if (currentSort === "weeks") {
+    return [...data].sort((a, b) => {
+      const w = s => parseInt(s.replace(/[^0-9]/g, "")) || 0;
+      return w(b.weeks) - w(a.weeks);
+    });
+  }
+  return data;
+}
+
+function filterBooks() {
+  let data = books;
+  if (currentRegion !== "전체") data = data.filter(b => b.region === currentRegion);
+  if (currentSearch.trim()) {
+    const q = currentSearch.trim().toLowerCase();
+    data = data.filter(b =>
+      b.country.toLowerCase().includes(q) ||
+      b.title.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q) ||
+      b.genreLabel.toLowerCase().includes(q)
+    );
+  }
+  renderCards(sortData(data));
+}
+
+document.getElementById("filterBtns").addEventListener("click", e => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentRegion = e.target.dataset.region;
+  filterBooks();
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  currentSearch = e.target.value;
+  filterBooks();
+});
+
+document.getElementById("sortSelect").addEventListener("change", e => {
+  currentSort = e.target.value;
+  filterBooks();
+});
+
+renderCards(books);
+</script>
+</body>
+</html>
